@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build --outdir dist-service .
+      - run: python -m build --outdir dist-sdk ./sdk/python
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-service/*
+            dist-sdk/*
+          generate_release_notes: true
+      - name: Publish SDK to PyPI (trusted publishing)
+        if: vars.PYPI_TRUSTED_PUBLISHER == 'enabled'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-sdk/

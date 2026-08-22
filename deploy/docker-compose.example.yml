@@ -1,0 +1,16 @@
+# Example deployment. Adjust network names / postgres+discord wiring for
+# your own environment; no literal secrets belong in this file — inject
+# DATABASE_URL / DISCORD_WEBHOOK_URL via your own secrets manager at
+# container start (see deploy/entrypoint.sh).
+services:
+  caia-dispatch-status:
+    build: .
+    image: caia-dispatch-status:0.1.0
+    container_name: caia-dispatch-status
+    restart: unless-stopped
+    ports:
+      - "9160:8080"
+    environment:
+      - DISPATCH_STATUS_DISCORD_INTERVAL_SECONDS=900
+      # - DISPATCH_STATUS_DATABASE_URL=postgresql://...   (unset => in-memory store)
+      # - DISPATCH_STATUS_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
